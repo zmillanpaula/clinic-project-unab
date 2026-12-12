@@ -14,13 +14,19 @@ import type { UserProfile } from '../../types/access'
 type AdminSidebarProps = {
   administrator: UserProfile
   onLogout: () => void
-  activePage: 'structure' | 'patients'
+  activePage: 'structure' | 'patients' | 'agenda'
   onSelectPage: (page: 'structure' | 'patients') => void
+  compact?: boolean
 }
 
-const clinicalNavigation = [
+const clinicalNavigation: Array<{
+  label: string
+  Icon: typeof House
+  page?: 'structure' | 'patients'
+  activeKey?: 'agenda'
+}> = [
   { label: 'Inicio', Icon: House },
-  { label: 'Agenda', Icon: Calendar },
+  { label: 'Agenda', Icon: Calendar, activeKey: 'agenda' },
   { label: 'Pacientes', Icon: UsersRound, page: 'patients' as const },
   { label: 'Profesionales', Icon: Stethoscope },
   { label: 'Centros y box', Icon: LayoutGrid, page: 'structure' as const },
@@ -49,15 +55,26 @@ export function AdminSidebar({
   onLogout,
   activePage,
   onSelectPage,
+  compact = false,
 }: AdminSidebarProps) {
+  let roleTitle = 'Administrador'
+  if (administrator.roleId === 'recepcionista') roleTitle = 'Recepcionista'
+  if (administrator.roleId === 'profesional-salud') roleTitle = 'Profesional de salud'
+
   return (
-    <aside className="flex flex-col bg-[#073b36] px-4 py-4 text-white lg:fixed lg:inset-y-0 lg:left-0 lg:w-[260px] lg:px-4 lg:py-5">
-      <div className="flex items-center gap-3 px-3 pb-4 lg:border-b lg:border-white/10 lg:pb-5">
-        <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-white/12 text-[#8ee2d2]">
+    <aside className={`flex flex-col bg-[#0B3B36] px-4 py-4 text-white lg:fixed lg:inset-y-0 lg:left-0 lg:px-4 lg:py-5 ${
+      compact ? 'lg:w-[200px]' : 'lg:w-[260px]'
+    }`}>
+      <div className={`flex items-center pb-4 lg:border-b lg:border-white/10 lg:pb-5 ${
+        compact ? 'gap-2 px-2' : 'gap-3 px-3'
+      }`}>
+        <span className={`grid shrink-0 place-items-center rounded-lg bg-white/12 text-[#8ee2d2] ${
+          compact ? 'size-9' : 'size-10'
+        }`}>
           <Heart size={21} aria-hidden="true" />
         </span>
         <span className="min-w-0">
-          <span className="block text-base leading-5">
+          <span className={`block leading-5 ${compact ? 'whitespace-nowrap text-[14px]' : 'text-base'}`}>
             Salud <strong className="font-bold text-[#8ee2d2]">Integral</strong>
           </span>
           <span className="block text-[11px] text-white/60">Gestión clínica</span>
@@ -69,8 +86,8 @@ export function AdminSidebar({
           Gestión clínica
         </span>
         <div className="mt-2 grid grid-cols-2 gap-1 sm:grid-cols-3 lg:flex lg:flex-col">
-          {clinicalNavigation.map(({ label, Icon, page }) => {
-            const isActive = page === activePage
+          {clinicalNavigation.map(({ label, Icon, page, activeKey }) => {
+            const isActive = page === activePage || activeKey === activePage
             return (
               <button
                 key={label}
@@ -109,11 +126,13 @@ export function AdminSidebar({
           {initials(administrator.name)}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[13px] font-semibold">
-            {displayUserName(administrator.name)}
+          <span className={`block truncate font-semibold ${
+            compact ? 'text-[11px]' : 'text-[13px]'
+          }`}>
+            {compact ? normalizedName(administrator.name) : displayUserName(administrator.name)}
           </span>
-          <span className="block text-xs text-white/55">
-            {administrator.roleId === 'recepcionista' ? 'Recepcionista' : 'Administrador'}
+          <span className={`block text-white/55 ${compact ? 'text-[10px]' : 'text-xs'}`}>
+            {roleTitle}
           </span>
         </span>
         <button

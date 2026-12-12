@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Plus } from 'lucide-react'
 import { EMPTY_PATIENT_FORM } from '../constants/patients'
 import { PatientForm } from '../components/patients/PatientForm'
+import { MedicalHistoryPanel } from '../components/patients/MedicalHistoryPanel'
 import { PatientList } from '../components/patients/PatientList'
 import { PatientSearch } from '../components/patients/PatientSearch'
 import { createPatient, deletePatient, fetchPatients, updatePatient } from '../services/patientsService'
@@ -280,6 +281,13 @@ export function AdminPatientsView() {
           canDelete={selectedPatientId !== null}
         />
       </div>
+      {selectedPatientId && (
+        <MedicalHistoryPanel
+          key={selectedPatientId}
+          patientId={selectedPatientId}
+          patientName={values.fullName}
+        />
+      )}
     </section>
   )
 }

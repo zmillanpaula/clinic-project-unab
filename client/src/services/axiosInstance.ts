@@ -2,6 +2,16 @@ import axios from 'axios'
 
 const baseURL = typeof window === 'undefined' ? 'http://localhost' : window.location.origin
 
+export class ApiRequestError extends Error {
+  readonly status: number | undefined
+
+  constructor(message: string, status?: number) {
+    super(message)
+    this.name = 'ApiRequestError'
+    this.status = status
+  }
+}
+
 export const axiosInstance = axios.create({
   baseURL,
   timeout: 10_000,
@@ -26,17 +36,20 @@ axiosInstance.interceptors.response.use(
 
     const responseData = error.response?.data as { error?: unknown } | undefined
     if (typeof responseData?.error === 'string') {
-      return Promise.reject(new Error(responseData.error))
+      return Promise.reject(new ApiRequestError(responseData.error, error.response?.status))
     }
 
     if (error.response) {
       return Promise.reject(
-        new Error(
+        new ApiRequestError(
           `El servicio de acceso respondió con HTTP ${error.response.status} y un cuerpo vacío o no válido.`,
+          error.response.status,
         ),
       )
     }
 
-    return Promise.reject(new Error('No se pudo conectar con el servicio. Inténtalo nuevamente.'))
+    return Promise.reject(
+      new ApiRequestError('No se pudo conectar con el servicio. Inténtalo nuevamente.'),
+    )
   },
 )

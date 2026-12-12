@@ -15,7 +15,7 @@ export const ACCOUNT_SEEDS = [
   },
   {
     username: 'maria.lopez',
-    name: 'maria.lopez',
+    name: 'Dr. Moreno',
     email: 'profesional@example.cl',
     password: 'ProfesionalClave123!',
     roleId: 'profesional-salud',

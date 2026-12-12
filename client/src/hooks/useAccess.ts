@@ -50,14 +50,10 @@ export function useAccess() {
         return
       }
 
-      if (
-        account.roleId !== 'administrador' &&
-        account.roleId !== 'recepcionista' &&
-        account.roleId !== 'paciente'
-      ) {
+      if (account.roleId !== role.id) {
         showFeedback(
-          `Vista en desarrollo. El acceso para el perfil ${role.title} estará disponible próximamente en este prototipo.`,
-          'info',
+          'El perfil recibido no coincide con el perfil seleccionado. Inténtalo nuevamente.',
+          'error',
         )
         return
       }

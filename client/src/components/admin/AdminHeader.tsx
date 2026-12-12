@@ -1,7 +1,7 @@
 import { ChevronDown, MapPin, ShieldCheck } from 'lucide-react'
 
 type AdminHeaderProps = {
-  roleTitle: 'Administrador' | 'Recepcionista'
+  roleTitle: 'Administrador' | 'Recepcionista' | 'Profesional de salud'
 }
 
 export function AdminHeader({ roleTitle }: AdminHeaderProps) {
@@ -16,7 +16,7 @@ export function AdminHeader({ roleTitle }: AdminHeaderProps) {
         </span>
         <span>
           <span className="block text-[10px] font-medium tracking-wide text-slate-500">
-            centro actual
+            Centro actual
           </span>
           <span className="mt-0.5 flex items-center gap-1 text-sm font-semibold text-[#263a37]">
             Centro Médico Providencia
