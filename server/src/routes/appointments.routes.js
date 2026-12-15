@@ -4,15 +4,20 @@ import {
   createAppointment,
   listMyAppointments,
 } from '../controllers/appointments.controller.js'
+import { saveClinicalAttention } from '../controllers/professionals.controller.js'
 import { requireAuth, requireRole } from '../middleware/auth.js'
 
 const router = Router()
 
-// Reservas: solo pacientes, cada une con sus propias citas
-router.use(requireAuth, requireRole('paciente'))
+router.use(requireAuth)
 
-router.get('/mine', listMyAppointments)
-router.post('/', createAppointment)
-router.patch('/:id/cancel', cancelAppointment)
+// Reservas: solo pacientes, cada une con sus propias citas
+const onlyPatients = requireRole('paciente')
+router.get('/mine', onlyPatients, listMyAppointments)
+router.post('/', onlyPatients, createAppointment)
+router.patch('/:id/cancel', onlyPatients, cancelAppointment)
+
+// Atención clínica: solo profesionales de salud, sobre su propia agenda
+router.patch('/:id/clinical-attention', requireRole('profesional-salud'), saveClinicalAttention)
 
 export default router

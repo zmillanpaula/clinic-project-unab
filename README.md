@@ -119,12 +119,18 @@ Todas las rutas, excepto `login` y `health`, requieren el encabezado `Authorizat
 | `GET` | `/api/appointments/mine` | Lista las reservas del paciente conectado | Paciente |
 | `POST` | `/api/appointments` | Reserva una hora | Paciente |
 | `PATCH` | `/api/appointments/:id/cancel` | Cancela una reserva propia | Paciente |
+| `GET` | `/api/patients/:id/medical-records` | Historial médico de un paciente | Admin, recepción, profesional |
+| `POST` | `/api/patients/:id/medical-records` | Agrega un registro al historial | Admin, profesional |
+| `GET` | `/api/professionals/me/agenda?date=AAAA-MM-DD` | Agenda del día del profesional conectado | Profesional |
+| `PATCH` | `/api/appointments/:id/clinical-attention` | Registra la atención (estado, observaciones, diagnóstico, indicación) | Profesional |
 
 ### Reglas de negocio
 
 - **RUT:** se valida el dígito verificador y se guarda normalizado (sin puntos). No se permiten RUT duplicados.
 - **Reservas:** un profesional no puede tener dos horas confirmadas en la misma fecha y hora. Al cancelar, el horario se libera. No se puede reservar en fechas pasadas.
 - **Privacidad:** cada paciente solo ve y cancela sus propias reservas.
+- **Agenda del profesional:** muestra las citas confirmadas cuyo `doctor` coincide con el nombre de la cuenta profesional. Solo puede editar atenciones de su propia agenda.
+- **Historial médico (dato sensible):** recepción puede leerlo, pero solo profesionales y administración pueden escribir diagnósticos. Cada registro guarda quién lo creó. Al **finalizar** una atención (con diagnóstico obligatorio), se agrega automáticamente al historial del paciente (se enlaza por el correo de su cuenta).
 
 ### Códigos de respuesta
 
@@ -144,9 +150,23 @@ Los errores siempre responden con el formato `{ "error": "mensaje" }`.
 | --- | --- |
 | `npm run dev` | Inicia la API con recarga automática (nodemon) |
 | `npm start` | Inicia la API |
-| `npm run seed` | Carga cuentas, centros, pacientes y una reserva de prueba |
+| `npm run seed` | Carga cuentas, centros, pacientes, reservas (una hoy en la agenda del profesional) e historial de prueba |
+| `npm test` | Pruebas de la API: autenticación, permisos por rol y validaciones (no necesita base de datos) |
 
 Los scripts del frontend están en [`client/README.md`](client/README.md).
+
+## Despliegue en la nube (Render + MongoDB Atlas)
+
+En producción, **un solo servicio** de Render compila el front y lo entrega desde Express junto con la API (mismo dominio, sin CORS). Los scripts están en el `package.json` de la raíz.
+
+1. **Atlas → Network Access:** agrega `0.0.0.0/0` (Render no tiene IP fija). Compénsalo con un usuario de base de datos con contraseña larga y permiso `readWrite` solo sobre `clinic`.
+2. **Render → New → Web Service**, conecta este repositorio (rama `main`):
+   - Runtime: `Node` · Build Command: `npm run build` · Start Command: `npm start`
+   - Instance type: `Free` · Health Check Path: `/api/health`
+3. **Environment:** `MONGODB_URI` (la de Atlas, con `/clinic`) y `JWT_SECRET` (uno nuevo, distinto al local). `PORT` lo pone Render.
+4. Deploy. La URL queda como `https://<nombre>.onrender.com`.
+
+> En el plan gratuito el servicio se duerme tras 15 min sin uso: la primera visita puede tardar ~1 minuto.
 
 ## Problemas frecuentes
 

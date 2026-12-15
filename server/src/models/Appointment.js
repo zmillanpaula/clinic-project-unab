@@ -1,6 +1,8 @@
 import mongoose from 'mongoose'
 
 export const APPOINTMENT_STATUSES = ['Confirmada', 'Cancelada']
+// Estado de la atención, lo maneja el profesional desde su agenda
+export const ATTENTION_STATUSES = ['Confirmada', 'En espera', 'En consulta', 'Finalizada']
 
 const requiredText = () => ({ type: String, required: true, trim: true })
 
@@ -15,6 +17,12 @@ const appointmentSchema = new mongoose.Schema(
     box: { type: String, trim: true, default: 'Por asignar' },
     reason: { type: String, trim: true, default: '', maxlength: 500 },
     status: { type: String, enum: APPOINTMENT_STATUSES, default: 'Confirmada' },
+    // Atención clínica (la completa el profesional)
+    attentionStatus: { type: String, enum: ATTENTION_STATUSES, default: 'Confirmada' },
+    startedAt: { type: String, default: null, match: /^\d{2}:\d{2}$/ },
+    observations: { type: String, trim: true, default: '', maxlength: 2000 },
+    diagnosis: { type: String, trim: true, default: '', maxlength: 1000 },
+    indication: { type: String, trim: true, default: '', maxlength: 2000 },
   },
   {
     timestamps: true,
