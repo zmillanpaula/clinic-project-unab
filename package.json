@@ -1,0 +1,12 @@
+{
+  "name": "clinic-project-unab",
+  "private": true,
+  "description": "Monorepo: client/ (React) y server/ (Express). Estos scripts los usa el despliegue en Render.",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "build": "npm ci --include=dev --prefix client && npm run build --prefix client && npm ci --omit=dev --prefix server",
+    "start": "npm start --prefix server"
+  }
+}

@@ -14,7 +14,7 @@ export async function login(req, res) {
   const identifier = email.trim().toLowerCase()
   const user = await User.findOne({
     roleId,
-    $or: [{ email: identifier }, { name: identifier }],
+    $or: [{ email: identifier }, { username: identifier }, { name: identifier }],
   })
 
   if (!user) return res.status(401).json(INVALID_CREDENTIALS)
