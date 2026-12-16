@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import express from 'express'
+import { corsMiddleware } from './config/cors.js'
 import accessRoutes from './routes/access.routes.js'
 import resourceRoutes from './routes/resources.routes.js'
 import patientRoutes from './routes/patients.routes.js'
@@ -10,6 +11,7 @@ import appointmentRoutes from './routes/appointments.routes.js'
 import professionalRoutes from './routes/professionals.routes.js'
 
 const app = express()
+app.use(corsMiddleware())
 app.use(express.json())
 
 app.get('/api/health', (req, res) => {
