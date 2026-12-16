@@ -163,7 +163,13 @@ En producción, **un solo servicio** de Render compila el front y lo entrega des
 2. **Render → New → Web Service**, conecta este repositorio (rama `main`):
    - Runtime: `Node` · Build Command: `npm run build` · Start Command: `npm start`
    - Instance type: `Free` · Health Check Path: `/api/health`
-3. **Environment:** `MONGODB_URI` (la de Atlas, con `/clinic`) y `JWT_SECRET` (uno nuevo, distinto al local). `PORT` lo pone Render.
+3. **Environment:** `MONGODB_URI` (la de Atlas, con `/clinic`), `JWT_SECRET` (uno nuevo, distinto al local) y `CORS_ORIGINS`. `PORT` lo pone Render.
+
+**CORS:** el front publicado está en el mismo dominio que la API, así que no lo necesita. `CORS_ORIGINS` autoriza a clientes de **otros** orígenes, como la app híbrida (Capacitor) o el front en desarrollo; los demás orígenes no reciben cabeceras CORS y el navegador bloquea la respuesta. Valor en Render:
+
+```env
+CORS_ORIGINS=https://clinic-project-unab.onrender.com,capacitor://localhost,https://localhost,http://localhost:5173
+```
 4. Deploy. La URL queda como `https://<nombre>.onrender.com`.
 
 > En el plan gratuito el servicio se duerme tras 15 min sin uso: la primera visita puede tardar ~1 minuto.
